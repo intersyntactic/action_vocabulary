@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.0
+
+- Requires `is_program_request_vocabulary` ^0.7.0, where `Args.parse`
+  replaces the `Args` constructor, and `is_file_request_vocabulary` ^0.8.0,
+  which takes `Suit` from `is_trajectory_os_user_vocabulary`. A caller moves
+  to both with this release.
+- Requires `is_relative_path_vocabulary` ^0.2.2 and
+  `is_conversation_vocabulary` ^0.13.1. With these, a path, a program name,
+  its arguments and a post's text refuse text JSON may not carry when they
+  are built, so of the inputs only a `RequestBody` holding such text still
+  makes `Action.toJson` throw.
+- What is written, and what `Action.read` accepts, is unchanged.
+
 ## 0.1.0
 
 - `Action<O>`, a sealed set of the actions an agent loop may propose, each
