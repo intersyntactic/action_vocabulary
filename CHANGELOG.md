@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0
+
+- Requires `is_file_request_vocabulary` ^0.9.0, which takes
+  `is_trajectory_os_user_vocabulary` ^0.4.0, where a numbered suit's name
+  starts with its agency. A caller moves to both with this release.
+- No action carries a suit, so what is written, and what `Action.read`
+  accepts, is unchanged.
+
 ## 0.2.0
 
 - Requires `is_program_request_vocabulary` ^0.7.0, where `Args.parse`
