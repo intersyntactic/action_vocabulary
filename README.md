@@ -23,7 +23,7 @@ carries an action out gets the right output type: a caller holding an
 No one program writes these, so this is a vocabulary: the agent loop
 proposes an action, the flight director decides it, and a driver carries
 an allowed one out. What an action would do to the world, for the flight
-director to decide, is the flight rules' business (`reachOf(Action)`), so
+director to decide, is the flight rules' business, so
 this package does not depend on them.
 
 ## On the wire

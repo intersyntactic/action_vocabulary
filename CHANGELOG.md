@@ -6,8 +6,8 @@
   case carrying its own input and giving back its own output: `ReadAction`,
   `ReadBytesAction`, `WriteAction`, `RunAction`, `MakeWebRequestsAction`,
   `FetchAction`, `PostAction` and `AskTheModelAction`. Moved from
-  `is_agent_loop_entries`, without `reach`, which the flight rules now
-  derive from an `Action`.
+  `is_agent_loop_entries`, without `reach`: what an action would do to
+  the world is the flight rules' to say.
 - `ActionCase`, the wire name of each case.
 - `Action.toJson` and `Action.read`, which gives back an `Action` or
   `NotAnAction` and never throws; `Action.open` to carry an
