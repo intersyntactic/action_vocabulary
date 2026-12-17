@@ -10,10 +10,7 @@ environment:
 
 dependencies:
   checked_json: ^0.7.5
-  is_conversation_vocabulary:
-    git:
-      url: https://github.com/intersyntactic/conversation_vocabulary.git
-      ref: 4e6bc0467efe4744036ac4de0addde1ff5f4430e
+  is_conversation_vocabulary: ^0.13.0
   is_file_request_vocabulary: ^0.7.0
   is_model_vocabulary: ^0.8.0
   is_node_vocabulary: ^0.1.0
