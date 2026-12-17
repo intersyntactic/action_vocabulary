@@ -113,6 +113,20 @@ void main() {
     );
   });
 
+  test('an input holding text JSON may not carry is refused when written', () {
+    for (final action in <Action<Object>>[
+      ReadAction(RelativePath('a￾')),
+      RunAction(git, const Args(['￾'])),
+      PostAction(PostContent(text: PostText.parse('\uD800')!)),
+    ]) {
+      expect(
+        action.toJson,
+        throwsA(isA<JsonFieldException>()),
+        reason: '${action.actionCase}',
+      );
+    }
+  });
+
   test('the wire names of the cases', () {
     expect(
       [for (final c in ActionCase.values) c.wire],

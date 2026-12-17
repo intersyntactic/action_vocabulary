@@ -65,6 +65,13 @@ sealed class Action<O extends Object> implements ReadOfAction {
 
   /// This action on the wire: `{"action": <case>, "input": <input>}`, with
   /// `"executable": <program>` beside them for [RunAction].
+  ///
+  /// A [JsonFieldException] when the input holds text JSON may not carry, a
+  /// lone surrogate or a noncharacter such as U+FFFE: [RelativePath], [Args]
+  /// and [PostText] all accept it. So whoever builds an action from text
+  /// that was not read through checked_json catches this and answers it as a
+  /// refusal. Its path may start inside the input: `args[0]`, not
+  /// `input.args[0]`.
   JsonObject toJson() => JsonObject.of({
     _caseKey: actionCase.wire,
     if (this case RunAction(:final program)) _executableKey: program.toJson(),
@@ -72,6 +79,8 @@ sealed class Action<O extends Object> implements ReadOfAction {
   });
 
   /// [outcome] on the wire, its output written by this action's case.
+  /// A [JsonFieldException] when its why or output holds what JSON may not
+  /// carry, as [Outcome.toJson] says.
   JsonObject outcomeToJson(Outcome<O> outcome) => outcome.toJson(_outputToJson);
 
   /// [json], as [outcomeToJson] wrote it, read back. A [FormatException],
