@@ -113,7 +113,7 @@ void main() {
     );
   });
 
-  test('text JSON may not carry is refused when an input is built', () {
+  test('text JSON may not carry is refused when any other input is built', () {
     for (final bad in ['a\u{d800}', 'a\u{fffe}', 'a\u{fdd0}', 'a\u{1ffff}']) {
       expect(
         [
@@ -121,6 +121,11 @@ void main() {
           ProgramName.parse(bad),
           Args.parse([bad]),
           Args.parse([], stdin: bad),
+          PostText.parse(bad),
+          SignIn.parse(bad),
+          Origin.parse('https://$bad.com'),
+          WebPath.parse('/$bad'),
+          ContentType.parse('text/$bad'),
         ],
         everyElement(isNull),
         reason: bad.codeUnits.toString(),
@@ -128,9 +133,15 @@ void main() {
     }
   });
 
-  test('a post holding text JSON may not carry is refused when written', () {
+  test('a request body holding text JSON may not carry is refused when '
+      'written', () {
+    final request = ProposedRequest.change(
+      teams,
+      method: ChangingMethod.post,
+      body: const RequestBody('\u{fffe}', ContentType.textPlain),
+    );
     expect(
-      PostAction(PostContent(text: PostText.parse('\u{d800}')!)).toJson,
+      MakeWebRequestsAction(ChangingRequests.of([request])!).toJson,
       throwsA(isA<JsonFieldException>()),
     );
   });

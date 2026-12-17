@@ -66,12 +66,12 @@ sealed class Action<O extends Object> implements ReadOfAction {
   /// This action on the wire: `{"action": <case>, "input": <input>}`, with
   /// `"executable": <program>` beside them for [RunAction].
   ///
-  /// A [JsonFieldException] when the input holds text JSON may not carry, a
-  /// lone surrogate or a noncharacter such as U+FFFE: [RelativePath], [Args]
-  /// and [PostText] all accept it. So whoever builds an action from text
-  /// that was not read through checked_json catches this and answers it as a
-  /// refusal. Its path may start inside the input: `args[0]`, not
-  /// `input.args[0]`.
+  /// A [JsonFieldException] when a [RequestBody] in a
+  /// [MakeWebRequestsAction] holds text JSON may not carry, a lone surrogate
+  /// or a noncharacter such as U+FFFE. Every other input refuses such text
+  /// when it is built. So whoever builds a request body from text that was
+  /// not read through checked_json catches this and answers it as a refusal.
+  /// Its path may start inside the input.
   JsonObject toJson() => JsonObject.of({
     _caseKey: actionCase.wire,
     if (this case RunAction(:final program)) _executableKey: program.toJson(),
