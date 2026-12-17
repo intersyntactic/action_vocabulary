@@ -220,7 +220,10 @@ void main() {
         {'input': 'a.dart'},
         {'action': 'marker-SENTINEL', 'input': 'a.dart'},
         {'action': 'read'},
-        {'action': 'read', 'input': {'marker-SENTINEL': 1}},
+        {
+          'action': 'read',
+          'input': {'marker-SENTINEL': 1},
+        },
         {'action': 'read', 'input': 7},
         {'program': 'read', 'input': 'a.dart'},
       ])
@@ -344,6 +347,27 @@ void main() {
       );
     }
     expect(_refusal(aWrite, '{"kind":"maybe"}'), isNot('read'));
+  });
+
+  test('a text read keeps whether characters were replaced', () {
+    final read = ReadAction(RelativePath('a.txt'));
+    for (final text in ['plain', 'has \uFFFE in it']) {
+      final outcome = Ran<ReadResult>(
+        ReadText.replacingNonInterchangeCharacters(text),
+      );
+      final written = jsonEncode(read.outcomeToJson(outcome));
+      final back = switch (read.outcomeFromJson(JsonValue.decode(written))) {
+        Ran(output: final ReadText t) => t,
+        _ => fail('not a text read: $written'),
+      };
+      expect(back.charactersReplaced, text != 'plain');
+      expect(jsonEncode(read.outcomeToJson(Ran(back))), written);
+    }
+    expect(
+      _refusal(read, '{"kind":"ran","output":{"kind":"text","text":"x"}}'),
+      isNot('read'),
+      reason: 'charactersReplaced is required',
+    );
   });
 
   test('a bad output is refused at its path', () {

@@ -14,10 +14,7 @@ dependencies:
     git:
       url: https://github.com/intersyntactic/conversation_vocabulary.git
       ref: 4e6bc0467efe4744036ac4de0addde1ff5f4430e
-  is_file_request_vocabulary:
-    git:
-      url: https://github.com/intersyntactic/file_request_vocabulary.git
-      ref: 0d7844ecc7bd2f1035801d5f674502d111a9fb22
+  is_file_request_vocabulary: ^0.7.0
   is_model_vocabulary: ^0.8.0
   is_node_vocabulary: ^0.1.0
   is_outcome_vocabulary: ^0.5.0
