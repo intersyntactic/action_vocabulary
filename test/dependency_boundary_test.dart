@@ -35,9 +35,7 @@ bool _allowedPackage(String name) =>
       'checked_json',
       'is_content_id',
       'is_logbook_vocabulary',
-      'is_shapes',
       'is_unicode_text',
-      'is_annotation_shapes',
     }.contains(name);
 
 bool _allowed(String target) {
