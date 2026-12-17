@@ -8,12 +8,12 @@ import 'package:is_node_vocabulary/testing.dart';
 import 'package:is_outcome_vocabulary/is_outcome_vocabulary.dart';
 import 'package:is_program_request_vocabulary/is_program_request_vocabulary.dart';
 import 'package:is_relative_path_vocabulary/is_relative_path_vocabulary.dart';
-import 'package:is_sign_in_vocabulary/is_sign_in_vocabulary.dart';
+import 'package:is_account_vocabulary/is_account_vocabulary.dart';
 import 'package:is_web_address_vocabulary/is_web_address_vocabulary.dart';
 import 'package:is_web_request_vocabulary/is_web_request_vocabulary.dart';
 import 'package:test/test.dart';
 
-final hart = SignIn.parse('hart-bot')!;
+final hart = Account.parse('hart-bot')!;
 final teams = Origin.parse('https://smba.trafficmanager.net')!;
 final conversation = WebPath.parse('/v3/conversations/c/activities')!;
 
@@ -23,7 +23,7 @@ ProposedRequest teamsPost(String text) => ProposedRequest.change(
   teams,
   method: ChangingMethod.post,
   path: conversation,
-  signIn: hart,
+  account: hart,
   body: RequestBody(
     jsonEncode({'type': 'message', 'text': text}),
     ContentType.json,
@@ -41,7 +41,7 @@ final _each = <Action<Object>>[
   aWrite,
   RunAction(git, Args.parse(['status'])!),
   MakeWebRequestsAction(ChangingRequests.of([teamsPost('hi')])!),
-  FetchAction(WebFetch(teams, keep: BodyToKeep.text, signIn: hart)),
+  FetchAction(WebFetch(teams, keep: BodyToKeep.text, account: hart)),
   AskTheModelAction(
     ModelRequestEntryId(request: fixtureEntryId('the request')),
   ),
@@ -122,7 +122,7 @@ void main() {
           Args.parse([bad]),
           Args.parse([], stdin: bad),
           PostText.parse(bad),
-          SignIn.parse(bad),
+          Account.parse(bad),
           Origin.parse('https://$bad.com'),
           WebPath.parse('/$bad'),
           ContentType.parse('text/$bad'),
@@ -270,9 +270,10 @@ void main() {
     final fetch = {
       'origin': '$teams',
       'path': '/x',
-      'signIn': 'hart-bot',
+      'account': 'hart-bot',
       'keep': 'text',
     };
+    expect(_read({'action': 'fetch', 'input': fetch}), isA<FetchAction>());
     for (final extra in [
       {'body': 'case words'},
       {'headers': <String, String>{}},
@@ -299,7 +300,7 @@ void main() {
     for (final input in <Object?>[
       [
         encodeProposedRequest(
-          ProposedRequest.get(teams, path: conversation, signIn: hart),
+          ProposedRequest.get(teams, path: conversation, account: hart),
         ),
       ],
       [
@@ -349,7 +350,7 @@ void main() {
     for (final bad in <Object?>[
       {...input, 'request': 'nope'},
       {...input, 'body': 'words of its own'},
-      {...input, 'signIn': 'nick-claude-team', 'model': 'claude-opus-5-5'},
+      {...input, 'account': 'nick-claude-team', 'model': 'claude-opus-5-5'},
       {...input, 'effort': 'high'},
       <String, Object?>{},
       input['request'],

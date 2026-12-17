@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.0
+
+- Requires `is_web_request_vocabulary` ^0.13.0, `is_conversation_vocabulary`
+  ^0.14.0 and `is_model_vocabulary` ^0.10.0, which take `Account` from
+  `is_account_vocabulary` in place of `SignIn`. A caller moves to all three
+  with this release.
+- On the wire, a web request's or a fetch's `signIn` is now `account`. An
+  action still writing `signIn` is read as `NotAnAction`. Which names an
+  account may have is unchanged.
+
 ## 0.3.0
 
 - Requires `is_file_request_vocabulary` ^0.9.0, which takes

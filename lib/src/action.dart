@@ -226,7 +226,7 @@ final class RunAction extends Action<RunResult> {
 }
 
 /// Makes [requests] to the web, exactly these, in order, each to its origin
-/// as its sign-in: what the tool that proposed them built.
+/// as its account: what the tool that proposed them built.
 ///
 /// The flight director decides the exact requests, so the decision is
 /// about exactly what will be sent and can refuse any of it before a byte
@@ -256,13 +256,13 @@ final class MakeWebRequestsAction extends Action<List<WebResponse>> {
   ];
 }
 
-/// Fetches [fetch] from a site, through the sign-in it names, with a GET
+/// Fetches [fetch] from a site, through the account it names, with a GET
 /// that sends no body and no headers, and keeps the response's body as
 /// [WebFetch.keep] asks: a document's bytes, or a listing's text.
 ///
 /// Nothing is drawn from the logbook, since nothing is sent but the
 /// address. The path is decided as written, so what the model chose for it
-/// reaches only the origin the rules grant with that sign-in. Every byte
+/// reaches only the origin the rules grant with that account. Every byte
 /// kept goes into the logbook in the outcome.
 final class FetchAction extends Action<WebResponse> {
   const FetchAction(this.fetch) : super._();
@@ -283,7 +283,7 @@ final class FetchAction extends Action<WebResponse> {
 }
 
 /// Posts [content] into the trajectory's conversation, the one its starting
-/// message came from, and nowhere else, as the sign-in the flight director
+/// message came from, and nowhere else, as the account the flight director
 /// chose.
 ///
 /// The model gives the content alone. Where it goes and as whom are the
@@ -316,9 +316,9 @@ final class PostAction extends Action<List<PostedMessage>> {
 /// request the model-request entry at [requestEntry] holds.
 ///
 /// The one action the loop proposes for itself rather than drawing from an
-/// intent in the model's output: the loop holds no sign-in and has no
+/// intent in the model's output: the loop holds no account and has no
 /// network, so this is its only way to reach the model. It names no
-/// sign-in, model or effort; those are the flight director's to grant. The
+/// account, model or effort; those are the flight director's to grant. The
 /// whole [ModelOutput] is the outcome, written once.
 final class AskTheModelAction extends Action<ModelOutput> {
   const AskTheModelAction(this.requestEntry) : super._();
