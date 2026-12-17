@@ -2,7 +2,7 @@ name: is_action_vocabulary
 description: >-
   The actions an agent loop may propose, a sealed set whose cases each carry
   their own input and give back their own output, with their JSON.
-version: 0.2.0
+version: 0.3.0
 repository: https://github.com/intersyntactic/action_vocabulary
 
 environment:
@@ -11,7 +11,7 @@ environment:
 dependencies:
   checked_json: ^0.7.5
   is_conversation_vocabulary: ^0.13.1
-  is_file_request_vocabulary: ^0.8.0
+  is_file_request_vocabulary: ^0.9.0
   is_model_vocabulary: ^0.8.0
   is_node_vocabulary: ^0.1.0
   is_outcome_vocabulary: ^0.5.0
