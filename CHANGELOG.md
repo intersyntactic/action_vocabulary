@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.0
+
+- Requires `is_conversation_vocabulary` ^0.15.0, where posts are drawn
+  under a post shape. A caller moves to it with this release.
+- On the wire, a post's outcome is a list of `{"to": {"platform": …,
+  "pinned": {…}}, "id": …}`, one per message posted, in place of the old
+  per-case `PostedMessage` forms, which are now read as malformed. What a
+  post action carries, its `PostContent`, is unchanged.
+
 ## 0.4.0
 
 - Requires `is_web_request_vocabulary` ^0.13.0, `is_conversation_vocabulary`
