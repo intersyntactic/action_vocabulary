@@ -430,12 +430,12 @@ void main() {
     );
   });
 
-  test('a post a driver sent reads back as posted to its address', () {
-    final posted = PostedThroughDriverToAddress.answering(
-      PostsThroughDriverToAddress(
-        AddressInExternalSystem.parse('whatsapp:61400000000@s.whatsapp.net')!,
-      ),
-      SourceMessageId.parse('3EB0C767D26A1D9B')!,
+  test('a posted message reads back with its endpoint and id', () {
+    final posted = PostedMessage.answering(
+      PostEndpoint.of(AddressSource.whatsapp, {
+        PinName.parse('to')!: '61400000000',
+      })!,
+      ServerAssignedMessageId.parse('wamid.HBgLNjE0MDAwMDAwMDAV')!,
     );
     final written = jsonEncode(aPost.outcomeToJson(Ran([posted])));
     expect(
@@ -448,8 +448,9 @@ void main() {
 
     final unknownSource = _refusal(
       aPost,
-      written.replaceFirst('whatsapp:', 'test-chat:'),
+      written.replaceFirst('"platform":"whatsapp"', '"platform":"test-chat"'),
     );
+    expect(written, contains('"platform":"whatsapp"'));
     expect(unknownSource, startsWith('`output[0]'));
     expect(unknownSource, isNot(contains('test-chat')));
   });
