@@ -2,12 +2,15 @@
 
 ## 0.5.0
 
-- Requires `is_conversation_vocabulary` ^0.15.0, where posts are drawn
-  under a post shape. A caller moves to it with this release.
+- Requires `is_conversation_vocabulary` ^0.16.0, where posts are drawn
+  under a post shape and a platform is any well-formed `PlatformName`. A
+  caller moves to it with this release.
 - On the wire, a post's outcome is a list of `{"to": {"platform": …,
   "pinned": {…}}, "id": …}`, one per message posted, in place of the old
   per-case `PostedMessage` forms, which are now read as malformed. What a
   post action carries, its `PostContent`, is unchanged.
+- A post's outcome reads back for any well-formed platform name, not only
+  the ones the core once listed; a malformed one is refused.
 
 ## 0.4.0
 

@@ -430,14 +430,15 @@ void main() {
     );
   });
 
-  test('a posted message reads back with its endpoint and id', () {
+  test('a posted message to any well-formed platform reads back', () {
     final posted = PostedMessage.answering(
-      PostEndpoint.of(AddressSource.whatsapp, {
+      PostEndpoint.of(PlatformName.parse('test-chat')!, {
         PinName.parse('to')!: '61400000000',
       })!,
       ServerAssignedMessageId.parse('wamid.HBgLNjE0MDAwMDAwMDAV')!,
     );
     final written = jsonEncode(aPost.outcomeToJson(Ran([posted])));
+    expect(written, contains('"platform":"test-chat"'));
     expect(
       switch (aPost.outcomeFromJson(JsonValue.decode(written))) {
         Ran(:final output) => output,
@@ -446,12 +447,11 @@ void main() {
       [posted],
     );
 
-    final unknownSource = _refusal(
+    final malformedPlatform = _refusal(
       aPost,
-      written.replaceFirst('"platform":"whatsapp"', '"platform":"test-chat"'),
+      written.replaceFirst('"platform":"test-chat"', '"platform":"Test_Chat"'),
     );
-    expect(written, contains('"platform":"whatsapp"'));
-    expect(unknownSource, startsWith('`output[0]'));
-    expect(unknownSource, isNot(contains('test-chat')));
+    expect(malformedPlatform, startsWith('`output[0]'));
+    expect(malformedPlatform, isNot(contains('Test_Chat')));
   });
 }
