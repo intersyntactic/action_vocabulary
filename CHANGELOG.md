@@ -12,6 +12,9 @@
 - A web request's body is text or a built file, as web_request 0.14.0
   says. Text a body could not carry as JSON is refused when it is built,
   so `Action.toJson` never throws.
+- A fetch may save the response's body to a file in place of keeping it
+  (`WebFetch.toFile`, on the wire `keepTo: "fileByHash"`); its outcome
+  names the file by its sha256.
 
 ## 0.5.0
 

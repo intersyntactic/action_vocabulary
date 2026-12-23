@@ -27,11 +27,7 @@ dev_dependencies:
   is_web_address_vocabulary: ^0.4.0
 
 dependency_overrides:
-  is_program_request_vocabulary:
-    git:
-      url: https://github.com/intersyntactic/program_request_vocabulary
-      ref: 563a7197df2c979e6a70e1ad7e18f76c60fb05d4
   is_web_request_vocabulary:
     git:
       url: https://github.com/intersyntactic/web_request_vocabulary
-      ref: ca020178828de935dee833ccfc52aaf24f237db1
+      ref: 18f12a0994d37133f9c0068bd09c01204de82d33

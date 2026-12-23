@@ -251,13 +251,15 @@ final class MakeWebRequestsAction extends Action<List<WebResponse>> {
 }
 
 /// Fetches [fetch] from a site, through the account it names, with a GET
-/// that sends no body and no headers, and keeps the response's body as
-/// [WebFetch.keep] asks: a document's bytes, or a listing's text.
+/// that sends no body and no headers. It keeps the response's body as
+/// [WebFetch.keep] asks, a document's bytes or a listing's text, or, made
+/// with [WebFetch.toFile], saves it to a file named by its sha256.
 ///
 /// Nothing is drawn from the logbook, since nothing is sent but the
 /// address. The path is decided as written, so what the model chose for it
 /// reaches only the origin the rules grant with that account. Every byte
-/// kept goes into the logbook in the outcome.
+/// kept goes into the logbook in the outcome; a saved body stays in its
+/// file, and the outcome names it.
 final class FetchAction extends Action<WebResponse> {
   const FetchAction(this.fetch) : super._();
 
