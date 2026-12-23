@@ -24,10 +24,10 @@ ProposedRequest teamsPost(String text) => ProposedRequest.change(
   method: ChangingMethod.post,
   path: conversation,
   account: hart,
-  body: RequestBody(
+  body: TextRequestBody.of(
     jsonEncode({'type': 'message', 'text': text}),
     ContentType.json,
-  ),
+  )!,
 );
 
 final git = ProgramName.parse('git')!;
@@ -120,30 +120,18 @@ void main() {
           RelativePath.parse(bad),
           ProgramName.parse(bad),
           Args.parse([bad]),
-          Args.parse([], stdin: bad),
+          TextStdin.parse(bad),
           PostText.parse(bad),
           Account.parse(bad),
           Origin.parse('https://$bad.com'),
           WebPath.parse('/$bad'),
           ContentType.parse('text/$bad'),
+          TextRequestBody.of(bad, ContentType.textPlain),
         ],
         everyElement(isNull),
         reason: bad.codeUnits.toString(),
       );
     }
-  });
-
-  test('a request body holding text JSON may not carry is refused when '
-      'written', () {
-    final request = ProposedRequest.change(
-      teams,
-      method: ChangingMethod.post,
-      body: const RequestBody('\u{fffe}', ContentType.textPlain),
-    );
-    expect(
-      MakeWebRequestsAction(ChangingRequests.of([request])!).toJson,
-      throwsA(isA<JsonFieldException>()),
-    );
   });
 
   test('the wire names of the cases', () {
@@ -330,7 +318,10 @@ void main() {
         'input': [post],
       }),
       isA<MakeWebRequestsAction>().having(
-        (a) => a.requests.requests.single.body?.text,
+        (a) => switch (a.requests.requests.single.body) {
+          TextRequestBody(:final text) => text,
+          BuiltFile() || null => null,
+        },
         'body',
         jsonEncode({'type': 'message', 'text': 'hi'}),
       ),

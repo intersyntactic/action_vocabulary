@@ -2,7 +2,7 @@ name: is_action_vocabulary
 description: >-
   The actions an agent loop may propose, a sealed set whose cases each carry
   their own input and give back their own output, with their JSON.
-version: 0.5.0
+version: 0.6.0
 repository: https://github.com/intersyntactic/action_vocabulary
 
 environment:
@@ -15,9 +15,9 @@ dependencies:
   is_model_vocabulary: ^0.10.0
   is_node_vocabulary: ^0.1.0
   is_outcome_vocabulary: ^0.5.0
-  is_program_request_vocabulary: ^0.7.0
+  is_program_request_vocabulary: ^0.8.0
   is_relative_path_vocabulary: ^0.2.2
-  is_web_request_vocabulary: ^0.13.0
+  is_web_request_vocabulary: ^0.14.0
 
 dev_dependencies:
   analyzer: ^14.7.0
@@ -25,3 +25,13 @@ dev_dependencies:
   test: ^1.33.0
   is_account_vocabulary: ^0.2.0
   is_web_address_vocabulary: ^0.4.0
+
+dependency_overrides:
+  is_program_request_vocabulary:
+    git:
+      url: https://github.com/intersyntactic/program_request_vocabulary
+      ref: 563a7197df2c979e6a70e1ad7e18f76c60fb05d4
+  is_web_request_vocabulary:
+    git:
+      url: https://github.com/intersyntactic/web_request_vocabulary
+      ref: ca020178828de935dee833ccfc52aaf24f237db1
