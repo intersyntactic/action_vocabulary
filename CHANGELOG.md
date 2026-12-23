@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.4.1
+
+- Requires `is_conversation_vocabulary` ^0.14.1, `is_program_request_vocabulary`
+  ^0.8.0 and `is_web_request_vocabulary` ^0.14.0. A caller moves to all
+  three with this release; one that still names program_request ^0.7 or
+  web_request ^0.13 keeps resolving 0.4.0.
+- On the wire, a run's `stdin` is an object with a `kind` (none, text, or
+  a fetched file named by its sha256), and its result carries `output` in
+  place of `stdout` and `stderr`, with new results for a built file, a
+  text window and a program's refusal, as program_request 0.8.0 says.
+- A web request's body is text or a built file, as web_request 0.14.0
+  says. Text a body could not carry as JSON is refused when it is built,
+  so `Action.toJson` never throws.
+- A fetch may save the response's body to a file in place of keeping it
+  (`WebFetch.toFile`, on the wire `keepTo: "fileByHash"`); its outcome
+  names the file by its sha256.
+
 ## 0.4.0
 
 - Requires `is_web_request_vocabulary` ^0.13.0, `is_conversation_vocabulary`
