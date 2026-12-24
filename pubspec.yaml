@@ -25,9 +25,3 @@ dev_dependencies:
   test: ^1.33.0
   is_account_vocabulary: ^0.2.0
   is_web_address_vocabulary: ^0.4.0
-
-dependency_overrides:
-  is_web_request_vocabulary:
-    git:
-      url: https://github.com/intersyntactic/web_request_vocabulary
-      ref: 18f12a0994d37133f9c0068bd09c01204de82d33
