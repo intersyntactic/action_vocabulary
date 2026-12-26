@@ -2,9 +2,11 @@
 
 ## 0.6.0
 
-- Requires `is_program_request_vocabulary` ^0.8.0 and
-  `is_web_request_vocabulary` ^0.14.0. A caller moves to both with this
-  release.
+- Requires `is_conversation_vocabulary` ^0.17.0,
+  `is_program_request_vocabulary` ^0.8.0 and `is_web_request_vocabulary`
+  ^0.14.0. A caller moves to all three with this release.
+- Carries 0.4.1's changes forward onto 0.5.0's post outcomes, so one
+  version has both.
 - On the wire, a run's `stdin` is an object with a `kind` (none, text, or
   a fetched file named by its sha256), and its result carries `output` in
   place of `stdout` and `stderr`, with new results for a built file, a
