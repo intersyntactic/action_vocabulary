@@ -64,14 +64,8 @@ sealed class Action<O extends Object> implements ReadOfAction {
   ActionCase get actionCase;
 
   /// This action on the wire: `{"action": <case>, "input": <input>}`, with
-  /// `"executable": <program>` beside them for [RunAction].
-  ///
-  /// A [JsonFieldException] when a [RequestBody] in a
-  /// [MakeWebRequestsAction] holds text JSON may not carry, a lone surrogate
-  /// or a noncharacter such as U+FFFE. Every other input refuses such text
-  /// when it is built. So whoever builds a request body from text that was
-  /// not read through checked_json catches this and answers it as a refusal.
-  /// Its path may start inside the input.
+  /// `"executable": <program>` beside them for [RunAction]. Never throws:
+  /// every input refuses text JSON may not carry when it is built.
   JsonObject toJson() => JsonObject.of({
     _caseKey: actionCase.wire,
     if (this case RunAction(:final program)) _executableKey: program.toJson(),
@@ -257,13 +251,15 @@ final class MakeWebRequestsAction extends Action<List<WebResponse>> {
 }
 
 /// Fetches [fetch] from a site, through the account it names, with a GET
-/// that sends no body and no headers, and keeps the response's body as
-/// [WebFetch.keep] asks: a document's bytes, or a listing's text.
+/// that sends no body and no headers. It keeps the response's body as
+/// [WebFetch.keep] asks, a document's bytes or a listing's text, or, made
+/// with [WebFetch.toFile], saves it to a file named by its sha256.
 ///
 /// Nothing is drawn from the logbook, since nothing is sent but the
 /// address. The path is decided as written, so what the model chose for it
 /// reaches only the origin the rules grant with that account. Every byte
-/// kept goes into the logbook in the outcome.
+/// kept goes into the logbook in the outcome; a saved body stays in its
+/// file, and the outcome names it.
 final class FetchAction extends Action<WebResponse> {
   const FetchAction(this.fetch) : super._();
 
