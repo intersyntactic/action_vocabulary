@@ -6,6 +6,11 @@
   ^0.11.1, `is_program_request_vocabulary` ^0.8.0 and
   `is_web_request_vocabulary` ^0.14.0. A caller moves to all four with this
   release.
+- **`PostApprovalCardAction`** (wire `post-approval-card`), a new case of
+  the sealed `Action`: posts a card asking a person to approve an action the
+  flight director denied. It holds the denied proposal's `EntryId` and `why`,
+  the agent's own words, and refuses anything else, so the agent never words
+  what the card says the action does. Its outcome is a `PostAction`'s.
 - Carries 0.4.1's changes forward onto 0.5.0's post outcomes, so one
   version has both.
 - On the wire, a run's `stdin` is an object with a `kind` (none, text, or
