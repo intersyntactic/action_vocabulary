@@ -3,7 +3,7 @@
 ## 0.6.0
 
 - Requires `is_conversation_vocabulary` ^0.17.0, `is_model_vocabulary`
-  ^0.11.1, `is_program_request_vocabulary` ^0.8.0 and
+  ^0.11.1, `is_program_request_vocabulary` ^0.8.1 and
   `is_web_request_vocabulary` ^0.14.0. A caller moves to all four with this
   release.
 - **`PostApprovalCardAction`** (wire `post-approval-card`), a new case of
@@ -16,7 +16,8 @@
 - On the wire, a run's `stdin` is an object with a `kind` (none, text, or
   a fetched file named by its sha256), and its result carries `output` in
   place of `stdout` and `stderr`, with new results for a built file, a
-  text window and a program's refusal, as program_request 0.8.0 says.
+  text window and a program's refusal, as program_request 0.8.1 says. A
+  built file's result records its content type, which 0.8.0 can't read.
 - A web request's body is text or a built file, as web_request 0.14.0
   says. Text a body could not carry as JSON is refused when it is built,
   so `Action.toJson` never throws.

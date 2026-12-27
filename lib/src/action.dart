@@ -15,8 +15,9 @@ import 'model_request_entry_id.dart';
 ///
 /// A closed set: [ReadAction], [ReadBytesAction], [WriteAction],
 /// [RunAction], [MakeWebRequestsAction], [FetchAction], [PostAction],
-/// [PostApprovalCardAction] and [AskTheModelAction]. Each case carries its own input, so an action
-/// cannot be built with an input of another case's type.
+/// [PostApprovalCardAction] and [AskTheModelAction]. Each case carries its
+/// own input, so an action cannot be built with an input of another case's
+/// type.
 ///
 /// A model call is one too, [AskTheModelAction]: the model is outside the
 /// station, so the case's words leave the machine with every call.
