@@ -24,15 +24,19 @@ ProposedRequest teamsPost(String text) => ProposedRequest.change(
   method: ChangingMethod.post,
   path: conversation,
   account: hart,
-  body: RequestBody(
+  body: TextRequestBody.of(
     jsonEncode({'type': 'message', 'text': text}),
     ContentType.json,
-  ),
+  )!,
 );
 
 final git = ProgramName.parse('git')!;
 final aWrite = WriteAction(FileText(RelativePath('a'), 'x'));
 final aPost = PostAction(PostContent(text: PostText.parse('done')!));
+final aCard = PostApprovalCardAction(
+  deniedProposal: fixtureEntryId('the denied proposal'),
+  why: PostText.parse('so I can answer the customer')!,
+);
 
 /// One action of every case.
 final _each = <Action<Object>>[
@@ -46,6 +50,7 @@ final _each = <Action<Object>>[
     ModelRequestEntryId(request: fixtureEntryId('the request')),
   ),
   aPost,
+  aCard,
 ];
 
 /// [json] as wire text read back, as a reader on the other side of the
@@ -54,6 +59,13 @@ JsonObject _onTheWire(Object? json) => JsonObject.decode(jsonEncode(json));
 
 /// What [Action.read] makes of [json].
 ReadOfAction _read(Object? json) => Action.read(_onTheWire(json));
+
+/// [action] as the plain map its JSON decodes to.
+Map<String, Object?> jsonOf(Action<Object> action) =>
+    switch (jsonDecode(jsonEncode(action.toJson()))) {
+      final Map<String, Object?> map => map,
+      _ => fail('an action is an object'),
+    };
 
 /// Why [json] is not an action; fails the test when it is one.
 String _why(Object? json) => switch (_read(json)) {
@@ -120,30 +132,18 @@ void main() {
           RelativePath.parse(bad),
           ProgramName.parse(bad),
           Args.parse([bad]),
-          Args.parse([], stdin: bad),
+          TextStdin.parse(bad),
           PostText.parse(bad),
           Account.parse(bad),
           Origin.parse('https://$bad.com'),
           WebPath.parse('/$bad'),
           ContentType.parse('text/$bad'),
+          TextRequestBody.of(bad, ContentType.textPlain),
         ],
         everyElement(isNull),
         reason: bad.codeUnits.toString(),
       );
     }
-  });
-
-  test('a request body holding text JSON may not carry is refused when '
-      'written', () {
-    final request = ProposedRequest.change(
-      teams,
-      method: ChangingMethod.post,
-      body: const RequestBody('\u{fffe}', ContentType.textPlain),
-    );
-    expect(
-      MakeWebRequestsAction(ChangingRequests.of([request])!).toJson,
-      throwsA(isA<JsonFieldException>()),
-    );
   });
 
   test('the wire names of the cases', () {
@@ -157,6 +157,7 @@ void main() {
         'make-web-requests',
         'fetch',
         'post-to-trajectory-conversation',
+        'post-approval-card',
         'model',
       ],
     );
@@ -330,7 +331,10 @@ void main() {
         'input': [post],
       }),
       isA<MakeWebRequestsAction>().having(
-        (a) => a.requests.requests.single.body?.text,
+        (a) => switch (a.requests.requests.single.body) {
+          TextRequestBody(:final text) => text,
+          BuiltFile() || null => null,
+        },
         'body',
         jsonEncode({'type': 'message', 'text': 'hi'}),
       ),
@@ -361,6 +365,55 @@ void main() {
         reason: '$bad',
       );
     }
+  });
+
+  test('an approval card holds the denied proposal and why, and nothing '
+      'else', () {
+    final input = {
+      'deniedProposal': fixtureEntryId('the denied proposal').hex,
+      'why': 'so I can answer the customer',
+    };
+    expect(
+      jsonEncode(aCard.toJson()),
+      jsonEncode({'action': 'post-approval-card', 'input': input}),
+    );
+    expect(
+      _read({'action': 'post-approval-card', 'input': input}),
+      isA<PostApprovalCardAction>()
+          .having(
+            (a) => a.deniedProposal,
+            'deniedProposal',
+            aCard.deniedProposal,
+          )
+          .having((a) => a.why, 'why', aCard.why),
+    );
+    for (final bad in <Object?>[
+      {...input, 'whatItDoes': 'marker-SENTINEL'},
+      {...input, 'change': 'marker-SENTINEL'},
+      {...input, 'text': 'marker-SENTINEL'},
+      {...input, 'deniedProposal': 'marker-SENTINEL'},
+      {...input, 'why': ''},
+      {...input, 'why': ' \n\u200b'},
+      {...input, 'why': 7},
+      {'why': input['why']},
+      {'deniedProposal': input['deniedProposal']},
+      input['deniedProposal'],
+    ]) {
+      final why = _why({'action': 'post-approval-card', 'input': bad});
+      expect(why, contains('input'), reason: '$bad');
+      expect(why, isNot(contains('SENTINEL')), reason: '$bad');
+    }
+  });
+
+  test('an approval card and a post never read as each other', () {
+    expect(
+      _read({...jsonOf(aCard), 'action': 'post-to-trajectory-conversation'}),
+      isA<NotAnAction>(),
+    );
+    expect(
+      _read({...jsonOf(aPost), 'action': 'post-approval-card'}),
+      isA<NotAnAction>(),
+    );
   });
 
   test('an outcome reads back by the action that was proposed', () {
@@ -438,6 +491,14 @@ void main() {
       ServerAssignedMessageId.parse('wamid.HBgLNjE0MDAwMDAwMDAV')!,
     );
     final written = jsonEncode(aPost.outcomeToJson(Ran([posted])));
+    expect(jsonEncode(aCard.outcomeToJson(Ran([posted]))), written);
+    expect(
+      switch (aCard.outcomeFromJson(JsonValue.decode(written))) {
+        Ran(:final output) => output,
+        NothingRan() || StoppedPartway() => null,
+      },
+      [posted],
+    );
     expect(written, contains('"platform":"test-chat"'));
     expect(
       switch (aPost.outcomeFromJson(JsonValue.decode(written))) {

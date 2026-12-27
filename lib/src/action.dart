@@ -2,6 +2,7 @@ import 'package:checked_json/checked_json.dart';
 import 'package:is_conversation_vocabulary/is_conversation_vocabulary.dart';
 import 'package:is_file_request_vocabulary/is_file_request_vocabulary.dart';
 import 'package:is_model_vocabulary/is_model_vocabulary.dart' show ModelOutput;
+import 'package:is_node_vocabulary/is_node_vocabulary.dart' show EntryId;
 import 'package:is_outcome_vocabulary/is_outcome_vocabulary.dart';
 import 'package:is_program_request_vocabulary/is_program_request_vocabulary.dart';
 import 'package:is_relative_path_vocabulary/is_relative_path_vocabulary.dart';
@@ -13,9 +14,10 @@ import 'model_request_entry_id.dart';
 /// when it runs.
 ///
 /// A closed set: [ReadAction], [ReadBytesAction], [WriteAction],
-/// [RunAction], [MakeWebRequestsAction], [FetchAction], [PostAction] and
-/// [AskTheModelAction]. Each case carries its own input, so an action
-/// cannot be built with an input of another case's type.
+/// [RunAction], [MakeWebRequestsAction], [FetchAction], [PostAction],
+/// [PostApprovalCardAction] and [AskTheModelAction]. Each case carries its
+/// own input, so an action cannot be built with an input of another case's
+/// type.
 ///
 /// A model call is one too, [AskTheModelAction]: the model is outside the
 /// station, so the case's words leave the machine with every call.
@@ -51,6 +53,16 @@ sealed class Action<O extends Object> implements ReadOfAction {
         ),
         ActionCase.fetch => FetchAction(WebFetch.fromJson(input)),
         ActionCase.post => PostAction(decodePostContent(input)),
+        ActionCase.postApprovalCard => input.asObject().strictly(
+          (r) => PostApprovalCardAction(
+            deniedProposal: r.parsed(
+              _deniedProposalKey,
+              EntryId.parse,
+              _anEntryId,
+            ),
+            why: decodePostText(r.value(_whyKey)),
+          ),
+        ),
         ActionCase.askTheModel => AskTheModelAction(
           ModelRequestEntryId.fromJson(input),
         ),
@@ -64,14 +76,8 @@ sealed class Action<O extends Object> implements ReadOfAction {
   ActionCase get actionCase;
 
   /// This action on the wire: `{"action": <case>, "input": <input>}`, with
-  /// `"executable": <program>` beside them for [RunAction].
-  ///
-  /// A [JsonFieldException] when a [RequestBody] in a
-  /// [MakeWebRequestsAction] holds text JSON may not carry, a lone surrogate
-  /// or a noncharacter such as U+FFFE. Every other input refuses such text
-  /// when it is built. So whoever builds a request body from text that was
-  /// not read through checked_json catches this and answers it as a refusal.
-  /// Its path may start inside the input.
+  /// `"executable": <program>` beside them for [RunAction]. Never throws:
+  /// every input refuses text JSON may not carry when it is built.
   JsonObject toJson() => JsonObject.of({
     _caseKey: actionCase.wire,
     if (this case RunAction(:final program)) _executableKey: program.toJson(),
@@ -107,6 +113,7 @@ enum ActionCase {
   makeWebRequests('make-web-requests'),
   fetch('fetch'),
   post('post-to-trajectory-conversation'),
+  postApprovalCard('post-approval-card'),
   askTheModel('model');
 
   const ActionCase(this.wire);
@@ -125,6 +132,10 @@ enum ActionCase {
 const _caseKey = 'action';
 const _executableKey = 'executable';
 const _inputKey = 'input';
+const _deniedProposalKey = 'deniedProposal';
+const _whyKey = 'why';
+
+const _anEntryId = WantedPhrase('an entry id');
 
 /// What reading an action came to: an [Action], or [NotAnAction] with why.
 sealed class ReadOfAction {}
@@ -257,13 +268,15 @@ final class MakeWebRequestsAction extends Action<List<WebResponse>> {
 }
 
 /// Fetches [fetch] from a site, through the account it names, with a GET
-/// that sends no body and no headers, and keeps the response's body as
-/// [WebFetch.keep] asks: a document's bytes, or a listing's text.
+/// that sends no body and no headers. It keeps the response's body as
+/// [WebFetch.keep] asks, a document's bytes or a listing's text, or, made
+/// with [WebFetch.toFile], saves it to a file named by its sha256.
 ///
 /// Nothing is drawn from the logbook, since nothing is sent but the
 /// address. The path is decided as written, so what the model chose for it
 /// reaches only the origin the rules grant with that account. Every byte
-/// kept goes into the logbook in the outcome.
+/// kept goes into the logbook in the outcome; a saved body stays in its
+/// file, and the outcome names it.
 final class FetchAction extends Action<WebResponse> {
   const FetchAction(this.fetch) : super._();
 
@@ -302,15 +315,60 @@ final class PostAction extends Action<List<PostedMessage>> {
   Object? _inputToJson() => encodePostContent(content);
 
   @override
-  Object? _outputToJson(List<PostedMessage> output) => [
-    for (final message in output) encodePostedMessage(message),
-  ];
+  Object? _outputToJson(List<PostedMessage> output) =>
+      _postedMessagesToJson(output);
 
   @override
-  List<PostedMessage> _outputFromJson(JsonValue json) => [
-    for (final message in json.asList()) decodePostedMessage(message),
-  ];
+  List<PostedMessage> _outputFromJson(JsonValue json) =>
+      _postedMessagesFromJson(json);
 }
+
+/// Posts a card into the trajectory's conversation that asks a person to
+/// approve the action proposed at [deniedProposal], which the flight
+/// director denied because it waits on that person.
+///
+/// The agent gives only [why]. What the action does, and the action itself,
+/// are the flight director's to write on the card from the denied proposal,
+/// so the agent can't word what the person relies on. Whether
+/// [deniedProposal] names such a proposal, on this trajectory, is the flight
+/// director's to check: an id says nothing about its entry.
+final class PostApprovalCardAction extends Action<List<PostedMessage>> {
+  const PostApprovalCardAction({
+    required this.deniedProposal,
+    required this.why,
+  }) : super._();
+
+  /// The entry that proposed the denied action, not the entry that denied it.
+  final EntryId deniedProposal;
+
+  /// Why the agent asks, in its own words, shown on the card as the agent's.
+  final PostText why;
+
+  @override
+  ActionCase get actionCase => ActionCase.postApprovalCard;
+
+  @override
+  Object? _inputToJson() => JsonObject.of({
+    _deniedProposalKey: deniedProposal.hex,
+    _whyKey: encodePostText(why),
+  });
+
+  @override
+  Object? _outputToJson(List<PostedMessage> output) =>
+      _postedMessagesToJson(output);
+
+  @override
+  List<PostedMessage> _outputFromJson(JsonValue json) =>
+      _postedMessagesFromJson(json);
+}
+
+Object? _postedMessagesToJson(List<PostedMessage> messages) => [
+  for (final message in messages) encodePostedMessage(message),
+];
+
+List<PostedMessage> _postedMessagesFromJson(JsonValue json) => [
+  for (final message in json.asList()) decodePostedMessage(message),
+];
 
 /// Asks the model, through the model driver, with the system prompt and
 /// request the model-request entry at [requestEntry] holds.
