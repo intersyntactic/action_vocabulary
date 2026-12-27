@@ -2,10 +2,13 @@
 
 ## 0.6.0
 
-- Requires `is_conversation_vocabulary` ^0.17.0, `is_model_vocabulary`
-  ^0.11.1, `is_program_request_vocabulary` ^0.8.1 and
-  `is_web_request_vocabulary` ^0.14.0. A caller moves to all four with this
-  release.
+- Requires `is_conversation_vocabulary` ^0.17.0,
+  `is_file_request_vocabulary` ^0.10.0, `is_model_vocabulary` ^0.11.1,
+  `is_outcome_vocabulary` ^0.6.0, `is_program_request_vocabulary` ^0.9.0
+  and `is_web_request_vocabulary` ^0.15.0. A caller moves to all six with
+  this release.
+- An outcome's `WhatWouldFixIt` can be `getApproval`, as outcome 0.6.0
+  says: a person's approval is needed, then the action proposed again.
 - **`PostApprovalCardAction`** (wire `post-approval-card`), a new case of
   the sealed `Action`: posts a card asking a person to approve an action the
   flight director denied. It holds the denied proposal's `EntryId` and `why`,
