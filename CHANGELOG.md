@@ -28,7 +28,8 @@
   built file's result records its content type, which 0.8.0 can't read.
 - A web request's body is text or a built file, as web_request 0.14.0
   says. Text a body could not carry as JSON is refused when it is built,
-  so `Action.toJson` never throws.
+  so `Action.toJson` throws only for an action past checked_json's limits
+  on size.
 - A fetch may save the response's body to a file in place of keeping it
   (`WebFetch.toFile`, on the wire `keepTo: "fileByHash"`); its outcome
   names the file by its sha256.

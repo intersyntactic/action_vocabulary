@@ -81,8 +81,10 @@ sealed class Action<O extends Object> implements ReadOfAction {
   ActionCase get actionCase;
 
   /// This action on the wire: `{"action": <case>, "input": <input>}`, with
-  /// `"executable": <program>` beside them for [RunAction]. Never throws:
-  /// every input refuses text JSON may not carry when it is built.
+  /// `"executable": <program>` beside them for [RunAction]. Every input
+  /// refuses text JSON may not carry when it is built, so this throws, a
+  /// [JsonFieldException], only for an action past checked_json's limits on
+  /// size.
   JsonObject toJson() => JsonObject.of({
     _caseKey: actionCase.wire,
     if (this case RunAction(:final program)) _executableKey: program.toJson(),
