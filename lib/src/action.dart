@@ -15,9 +15,9 @@ import 'model_request_entry_id.dart';
 ///
 /// A closed set: [ReadAction], [ReadBytesAction], [WriteAction],
 /// [RunAction], [MakeWebRequestsAction], [FetchAction], [PostAction],
-/// [PostApprovalCardAction] and [AskTheModelAction]. Each case carries its
-/// own input, so an action cannot be built with an input of another case's
-/// type.
+/// [PostApprovalCardAction], [ChangeClosedApprovalCardAction] and
+/// [AskTheModelAction]. Each case carries its own input, so an action cannot
+/// be built with an input of another case's type.
 ///
 /// A model call is one too, [AskTheModelAction]: the model is outside the
 /// station, so the case's words leave the machine with every call.
@@ -61,6 +61,11 @@ sealed class Action<O extends Object> implements ReadOfAction {
               _anEntryId,
             ),
             why: decodePostText(r.value(_whyKey)),
+          ),
+        ),
+        ActionCase.changeClosedApprovalCard => input.asObject().strictly(
+          (r) => ChangeClosedApprovalCardAction(
+            cardProposal: r.parsed(_cardProposalKey, EntryId.parse, _anEntryId),
           ),
         ),
         ActionCase.askTheModel => AskTheModelAction(
@@ -114,6 +119,7 @@ enum ActionCase {
   fetch('fetch'),
   post('post-to-trajectory-conversation'),
   postApprovalCard('post-approval-card'),
+  changeClosedApprovalCard('change-closed-approval-card'),
   askTheModel('model');
 
   const ActionCase(this.wire);
@@ -134,6 +140,7 @@ const _executableKey = 'executable';
 const _inputKey = 'input';
 const _deniedProposalKey = 'deniedProposal';
 const _whyKey = 'why';
+const _cardProposalKey = 'cardProposal';
 
 const _anEntryId = WantedPhrase('an entry id');
 
@@ -362,6 +369,38 @@ final class PostApprovalCardAction extends Action<List<PostedMessage>> {
       _postedMessagesFromJson(json);
 }
 
+/// Changes the approval card proposed at [cardProposal], once it has closed,
+/// for everyone who can see it: its buttons go and how it closed is shown.
+///
+/// The agent loop proposes this for itself, and it holds nothing but which
+/// card. What the changed card says, and which message is changed, are the
+/// flight director's to fill in from its own records. Whether
+/// [cardProposal] names a card on this trajectory, posted and now closed, is
+/// the flight director's to check: an id says nothing about its entry. The
+/// outcome is the changed message, as a [PostedMessage].
+final class ChangeClosedApprovalCardAction extends Action<List<PostedMessage>> {
+  const ChangeClosedApprovalCardAction({required this.cardProposal})
+    : super._();
+
+  /// The entry that proposed the card, a [PostApprovalCardAction], not the
+  /// denied proposal the card asks about.
+  final EntryId cardProposal;
+
+  @override
+  ActionCase get actionCase => ActionCase.changeClosedApprovalCard;
+
+  @override
+  Object? _inputToJson() => JsonObject.of({_cardProposalKey: cardProposal.hex});
+
+  @override
+  Object? _outputToJson(List<PostedMessage> output) =>
+      _postedMessagesToJson(output);
+
+  @override
+  List<PostedMessage> _outputFromJson(JsonValue json) =>
+      _postedMessagesFromJson(json);
+}
+
 Object? _postedMessagesToJson(List<PostedMessage> messages) => [
   for (final message in messages) encodePostedMessage(message),
 ];
@@ -373,9 +412,9 @@ List<PostedMessage> _postedMessagesFromJson(JsonValue json) => [
 /// Asks the model, through the model driver, with the system prompt and
 /// request the model-request entry at [requestEntry] holds.
 ///
-/// The one action the loop proposes for itself rather than drawing from an
-/// intent in the model's output: the loop holds no account and has no
-/// network, so this is its only way to reach the model. It names no
+/// The loop proposes this for itself rather than drawing it from an intent
+/// in the model's output: the loop holds no account and has no network, so
+/// this is its only way to reach the model. It names no
 /// account, model or effort; those are the flight director's to grant. The
 /// whole [ModelOutput] is the outcome, written once.
 final class AskTheModelAction extends Action<ModelOutput> {

@@ -14,6 +14,11 @@
   flight director denied. It holds the denied proposal's `EntryId` and `why`,
   the agent's own words, and refuses anything else, so the agent never words
   what the card says the action does. Its outcome is a `PostAction`'s.
+- **`ChangeClosedApprovalCardAction`** (wire `change-closed-approval-card`),
+  a new case of the sealed `Action`: changes an approval card that has
+  closed, so its buttons go and how it closed is shown. It holds only the
+  `EntryId` of the card's own proposal and refuses anything else. Its
+  outcome is a `PostAction`'s.
 - Carries 0.4.1's changes forward onto 0.5.0's post outcomes, so one
   version has both.
 - On the wire, a run's `stdin` is an object with a `kind` (none, text, or

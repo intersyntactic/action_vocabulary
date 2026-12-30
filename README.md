@@ -13,6 +13,7 @@ whose cases each carry their own input and give back their own output `O`:
 | `FetchAction` | `fetch` | `WebFetch` | `WebResponse` |
 | `PostAction` | `post-to-trajectory-conversation` | `PostContent` | `List<PostedMessage>` |
 | `PostApprovalCardAction` | `post-approval-card` | the denied proposal's `EntryId`, `PostText` | `List<PostedMessage>` |
+| `ChangeClosedApprovalCardAction` | `change-closed-approval-card` | the card's own proposal's `EntryId` | `List<PostedMessage>` |
 | `AskTheModelAction` | `model` | `ModelRequestEntryId` | `ModelOutput` |
 
 Because the input is a field of its case, an action with the wrong input

@@ -38,6 +38,10 @@ final aCard = PostApprovalCardAction(
   why: PostText.parse('so I can answer the customer')!,
 );
 
+final aChange = ChangeClosedApprovalCardAction(
+  cardProposal: fixtureEntryId('the card'),
+);
+
 /// One action of every case.
 final _each = <Action<Object>>[
   ReadAction(RelativePath('a.dart')),
@@ -51,6 +55,7 @@ final _each = <Action<Object>>[
   ),
   aPost,
   aCard,
+  aChange,
 ];
 
 /// [json] as wire text read back, as a reader on the other side of the
@@ -158,6 +163,7 @@ void main() {
         'fetch',
         'post-to-trajectory-conversation',
         'post-approval-card',
+        'change-closed-approval-card',
         'model',
       ],
     );
@@ -405,6 +411,49 @@ void main() {
     }
   });
 
+  test('a change to a closed card holds the card\'s proposal and nothing '
+      'else', () {
+    final input = {'cardProposal': fixtureEntryId('the card').hex};
+    expect(
+      jsonEncode(aChange.toJson()),
+      jsonEncode({'action': 'change-closed-approval-card', 'input': input}),
+    );
+    expect(
+      _read({'action': 'change-closed-approval-card', 'input': input}),
+      isA<ChangeClosedApprovalCardAction>().having(
+        (a) => a.cardProposal,
+        'cardProposal',
+        aChange.cardProposal,
+      ),
+    );
+    for (final bad in <Object?>[
+      {...input, 'result': 'marker-SENTINEL'},
+      {...input, 'message': 'marker-SENTINEL'},
+      {...input, 'why': 'marker-SENTINEL'},
+      {...input, 'deniedProposal': fixtureEntryId('the denied proposal').hex},
+      {'cardProposal': 'marker-SENTINEL'},
+      {'cardProposal': 7},
+      {'cardProposal': null},
+      <String, Object?>{},
+      input['cardProposal'],
+    ]) {
+      final why = _why({'action': 'change-closed-approval-card', 'input': bad});
+      expect(why, contains('input'), reason: '$bad');
+      expect(why, isNot(contains('SENTINEL')), reason: '$bad');
+    }
+  });
+
+  test('an approval card and a change to one never read as each other', () {
+    expect(
+      _read({...jsonOf(aCard), 'action': 'change-closed-approval-card'}),
+      isA<NotAnAction>(),
+    );
+    expect(
+      _read({...jsonOf(aChange), 'action': 'post-approval-card'}),
+      isA<NotAnAction>(),
+    );
+  });
+
   test('an approval card and a post never read as each other', () {
     expect(
       _read({...jsonOf(aCard), 'action': 'post-to-trajectory-conversation'}),
@@ -491,14 +540,16 @@ void main() {
       ServerAssignedMessageId.parse('wamid.HBgLNjE0MDAwMDAwMDAV')!,
     );
     final written = jsonEncode(aPost.outcomeToJson(Ran([posted])));
-    expect(jsonEncode(aCard.outcomeToJson(Ran([posted]))), written);
-    expect(
-      switch (aCard.outcomeFromJson(JsonValue.decode(written))) {
-        Ran(:final output) => output,
-        NothingRan() || StoppedPartway() => null,
-      },
-      [posted],
-    );
+    for (final action in <Action<List<PostedMessage>>>[aCard, aChange]) {
+      expect(jsonEncode(action.outcomeToJson(Ran([posted]))), written);
+      expect(
+        switch (action.outcomeFromJson(JsonValue.decode(written))) {
+          Ran(:final output) => output,
+          NothingRan() || StoppedPartway() => null,
+        },
+        [posted],
+      );
+    }
     expect(written, contains('"platform":"test-chat"'));
     expect(
       switch (aPost.outcomeFromJson(JsonValue.decode(written))) {
