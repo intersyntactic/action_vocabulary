@@ -14,6 +14,11 @@
   flight director denied. It holds the denied proposal's `EntryId` and `why`,
   the agent's own words, and refuses anything else, so the agent never words
   what the card says the action does. Its outcome is a `PostAction`'s.
+- **`ChangeClosedApprovalCardAction`** (wire `change-closed-approval-card`),
+  a new case of the sealed `Action`: changes an approval card that has
+  closed, so its buttons go and how it closed is shown. It holds only the
+  `EntryId` of the card's own proposal and refuses anything else. Its
+  outcome is a `PostAction`'s.
 - Carries 0.4.1's changes forward onto 0.5.0's post outcomes, so one
   version has both.
 - On the wire, a run's `stdin` is an object with a `kind` (none, text, or
@@ -23,7 +28,8 @@
   built file's result records its content type, which 0.8.0 can't read.
 - A web request's body is text or a built file, as web_request 0.14.0
   says. Text a body could not carry as JSON is refused when it is built,
-  so `Action.toJson` never throws.
+  so `Action.toJson` throws only for an action past checked_json's limits
+  on size.
 - A fetch may save the response's body to a file in place of keeping it
   (`WebFetch.toFile`, on the wire `keepTo: "fileByHash"`); its outcome
   names the file by its sha256.
