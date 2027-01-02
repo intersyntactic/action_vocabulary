@@ -1,0 +1,43 @@
+# Commits CI resolves until these packages are published. Delete before merging to main.
+dependency_overrides:
+  is_conversation_vocabulary: # 0.17.0 with contents by place, notices, cards and answered cards we fill in, https://github.com/intersyntactic/conversation_vocabulary/pull/63 (on PRs 58 to 62)
+    git:
+      url: https://github.com/intersyntactic/conversation_vocabulary
+      ref: a75aad9ada92d1fca97a204243fbebd409263aaf
+  is_node_vocabulary: # 0.1.1, https://github.com/intersyntactic/node_vocabulary/pull/38
+    git:
+      url: https://github.com/intersyntactic/node_vocabulary
+      ref: b72c08e2b372c36e44e9b1444f9ef4c65dcf799b
+  is_outcome_vocabulary: # 0.6.0 (outcomeOfTake + getApproval), https://github.com/intersyntactic/outcome_vocabulary/pull/18 then https://github.com/intersyntactic/outcome_vocabulary/pull/19
+    git:
+      url: https://github.com/intersyntactic/outcome_vocabulary
+      ref: a82e572bfc2dc8f35704537974bb84537f9860c7
+  is_model_vocabulary: # 0.11.1 (streaming kinds; the 0.11 wave rides r5), branch model-text-stream
+    git:
+      url: https://github.com/intersyntactic/model_vocabulary
+      ref: 78e12dfc34639cfe21451763da221cf546166a31
+  is_web_request_vocabulary: # 0.15.0 (outcome ^0.6.0), https://github.com/intersyntactic/web_request_vocabulary/pull/53
+    git:
+      url: https://github.com/intersyntactic/web_request_vocabulary
+      ref: b7a6b73ce229a7365d24bedfc968180cd7258157
+  is_program_request_vocabulary: # 0.9.0 (outcome ^0.6.0), https://github.com/intersyntactic/program_request_vocabulary/pull/19
+    git:
+      url: https://github.com/intersyntactic/program_request_vocabulary
+      ref: 6dc1993c2fab2ce0b7f67065b100f1efcee93290
+  is_file_request_vocabulary: # 0.10.0 (outcome ^0.6.0), https://github.com/intersyntactic/file_request_vocabulary/pull/20
+    git:
+      url: https://github.com/intersyntactic/file_request_vocabulary
+      ref: 57b9ba01cb7189c3d5eca2767f34b15b4dc3f7bd
+  is_logbook_vocabulary: # 0.12.0 (kinds-each-user-may-send; drops LogbookEntry, EntryHash), https://github.com/intersyntactic/logbook/pull/86
+    git:
+      url: https://github.com/intersyntactic/logbook
+      ref: 738e0b3b61cf551be2ac86aa96519781c8d951a4
+      path: packages/vocabulary
+  is_account_vocabulary: # 0.3.0, https://github.com/intersyntactic/account_vocabulary/pull/14 (merged)
+    git:
+      url: https://github.com/intersyntactic/account_vocabulary
+      ref: 514a5a9876c3a947a39356f54ba69315215de676
+  is_media_type: # 0.1.0, https://github.com/intersyntactic/media_type/pull/1 (merged)
+    git:
+      url: https://github.com/intersyntactic/media_type
+      ref: 9e8fa845f57ae1046d7dda0b38cc75186a2bb973
